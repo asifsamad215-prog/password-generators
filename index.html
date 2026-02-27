@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurePass - Unique Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<style>
+    * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #1e1e2f 0%, #0d0d15 100%);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.generator-card {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.1);
+    width: 400px;
+    text-align: center;
+}
+
+h1 { color: #f39c12; margin-bottom: 10px; }
+p { color: #888; font-size: 14px; margin-bottom: 30px; }
+
+.result-container {
+    background: rgba(0,0,0,0.3);
+    padding: 15px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    border: 1px solid #333;
+}
+
+#password-display {
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    word-break: break-all;
+}
+
+#copy-btn {
+    background: none;
+    border: none;
+    color: #f39c12;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.settings-panel { text-align: left; color: #fff; }
+
+.setting { margin-bottom: 20px; }
+input[type="range"] {
+    width: 100%;
+    accent-color: #f39c12;
+    margin-top: 10px;
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+/* Custom Checkbox Design */
+.checkbox-container {
+    display: block;
+    position: relative;
+    padding-left: 35px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.checkbox-container input { display: none; }
+.checkmark {
+    position: absolute;
+    top: 0; left: 0;
+    height: 20px; width: 20px;
+    background: #333;
+    border-radius: 4px;
+}
+
+.checkbox-container input:checked ~ .checkmark { background: #f39c12; }
+
+#generate-btn {
+    width: 100%;
+    padding: 15px;
+    background: #f39c12;
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#generate-btn:hover { background: #e67e22; transform: scale(1.02); }
+
+#status-msg {
+    color: #2ecc71;
+    margin-top: 15px;
+    font-size: 14px;
+    display: none;
+}
+
+
+</style>
+<body>
+
+    <div class="main-wrapper">
+        <div class="generator-card">
+            <h1>SecurePass</h1>
+            <p>Generate a strong, unique password instantly.</p>
+
+            <div class="result-container">
+                <span id="password-display">P@ssword123</span>
+                <button id="copy-btn" title="Copy to Clipboard">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <div class="settings-panel">
+                <div class="setting">
+                    <label>Password Length: <span id="length-val">12</span></label>
+                    <input type="range" id="length-slider" min="6" max="30" value="12">
+                </div>
+
+                <div class="options-grid">
+                    <label class="checkbox-container">Include Numbers
+                        <input type="checkbox" id="numbers" checked>
+                        <span class="checkmark"></span>
+                    </label>
+                    <label class="checkbox-container">Include Symbols
+                        <input type="checkbox" id="symbols" checked>
+                        <span class="checkmark"></span>
+                    </label>
+                    <label class="checkbox-container">Include Uppercase
+                        <input type="checkbox" id="uppercase" checked>
+                        <span class="checkmark"></span>
+                    </label>
+                </div>
+            </div>
+
+            <button id="generate-btn">GENERATE PASSWORD</button>
+            <div id="status-msg">Copied!</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const passwordDisplay = document.getElementById('password-display');
+const lengthSlider = document.getElementById('length-slider');
+const lengthVal = document.getElementById('length-val');
+const generateBtn = document.getElementById('generate-btn');
+const copyBtn = document.getElementById('copy-btn');
+const statusMsg = document.getElementById('status-msg');
+
+const numbersCheck = document.getElementById('numbers');
+const symbolsCheck = document.getElementById('symbols');
+const upperCheck = document.getElementById('uppercase');
+
+// Slider value update
+lengthSlider.oninput = () => lengthVal.innerText = lengthSlider.value;
+
+const generatePassword = () => {
+    let charset = "abcdefghijklmnopqrstuvwxyz";
+    if (numbersCheck.checked) charset += "0123456789";
+    if (symbolsCheck.checked) charset += "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+    if (upperCheck.checked) charset += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    let password = "";
+    for (let i = 0; i < lengthSlider.value; i++) {
+        let randomIndex = Math.floor(Math.random() * charset.length);
+        password += charset[randomIndex];
+    }
+    passwordDisplay.innerText = password;
+};
+
+// Copy Feature
+copyBtn.onclick = () => {
+    const pass = passwordDisplay.innerText;
+    navigator.clipboard.writeText(pass).then(() => {
+        statusMsg.style.display = "block";
+        setTimeout(() => statusMsg.style.display = "none", 2000);
+    });
+};
+
+generateBtn.onclick = generatePassword;
+
+// Initial Call
+generatePassword();
+
+
+    </script>
+</body>
+</html>
+
